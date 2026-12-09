@@ -1,24 +1,24 @@
 
 /* Light theme */
 :root {
-    --background: white;
-    --navbar: rgb(255, 236, 128);
-    --card: rgb(247, 233, 241);
-    --button: rgb(253, 252, 253);
+    --background: #FAF9F6;
+    --navbar: #FDE68A;
+    --card: #F5F3FF;
+    --button: #8740fa;
     --button-hover: rgb(236, 205, 29);
-    --text: black;
-    --border: black;
+    --text: #18181B;
+    --border: #E4E4E7;
 }
 
 /* Dark theme */
 [data-theme="dark"] {
-    --background: #100550;
-    --navbar: #6e5f06;
-    --card: #474646;
-    --button: #daba05;
+    --background: #041546;
+    --navbar: #1E2028;
+    --card: #1B1C22;
+    --button: #A78BFA;
     --button-hover: #ad9d08;
-    --text: white;
-    --border: #aaaaaa;
+    --text: #F4F4F5;
+    --border: #2E3039;
 }
 
 body {
