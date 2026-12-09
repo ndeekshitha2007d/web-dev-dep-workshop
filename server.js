@@ -89,6 +89,21 @@ app.patch("/api/users/:id",function(req,res){
     });
 })
 
+//delete
+app.delete("/api/users/:id", function(req,res){
+    const id=Number(req.params.id);
+    const index=findIndex(id);
+    if(index==-1){
+        return res.status(404).json({
+            "message": "User not found",
+        });
+    }
+    users.splice(index, 1);
+    return res.status(200).json({
+        "message" : "User deleted successfully",
+    })
+})
+
 
 //listens the app
 app.listen(port, function(){
