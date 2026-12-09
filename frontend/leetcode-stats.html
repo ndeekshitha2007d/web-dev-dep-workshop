@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetStats</title>
+
+<style>
+:root {
+  --bg: #ffffff;
+  --text: #222222;
+  --surface: #ffffff;
+  --line: #dddddd;
+  --accent: #c8930f;
+  --easy: #0fa39e;
+  --medium: #c8930f;
+  --hard: #e05252;
+  --muted: #777777;
+  --track: #eeeeee;
+}
+
+[data-theme="dark"] {
+  --bg: #101114;
+  --text: #eeeeee;
+  --surface: #1b1d22;
+  --line: #333333;
+  --accent: #e3b341;
+  --easy: #3ddad7;
+  --medium: #e3b341;
+  --hard: #ff6b6b;
+  --muted: #aaaaaa;
+  --track: #333333;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  transition: 0.3s;
+}
+
+main {
+  width: 100%;
+  max-width: 650px;
+  padding: 100px 24px 50px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 48px;
+  margin-bottom: 30px;
+}
+
+.search {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 15px;
+  background: var(--surface);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  padding: 8px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 18px;
+  padding: 8px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.try {
+  margin: 20px;
+  color: var(--muted);
+}
+
+.try button {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+#theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.loader {
+  margin: 40px auto;
+  width: 35px;
+  height: 35px;
+  border: 4px solid var(--track);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error {
+  margin: 35px 0;
+  color: var(--hard);
+}
+
+.card {
+  margin-top: 40px;
+  padding: 25px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  text-align: left;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  gap: 10px;
+}
+
+.card-head a {
+  color: var(--text);
+  font-size: 22px;
+  text-decoration: none;
+}
+
+.rank {
+  color: var(--muted);
+}
+
+.card-body {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: 25px;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.ring-wrap svg {
+  transform: rotate(-90deg);
+}
+
+.ring-track, .ring-fill {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ring-track {
+  stroke: var(--track);
+}
+
+.ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s;
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.big {
+  font-size: 32px;
+}
+
+.small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bar-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.bar-track {
+  height: 8px;
+  background: var(--track);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 0;
+  height: 100%;
+  transition: width 1s;
+}
+
+.easy .label { color: var(--easy); }
+.easy .bar-fill { background: var(--easy); }
+
+.medium .label { color: var(--medium); }
+.medium .bar-fill { background: var(--medium); }
+
+.hard .label { color: var(--hard); }
+.hard .bar-fill { background: var(--hard); }
+
+@media(max-width: 540px) {
+  .card-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .bars {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button id="theme-toggle">🌙</button>
+
+<main>
+
+<h1>LeetStats</h1>
+
+<div class="search">
+  <input id="username" placeholder="Enter LeetCode username">
+  <button id="go">→</button>
+</div>
+
+<div class="try">
+  Try:
+  <button data-u="jacoblincool">jacoblincool</button>
+  <button data-u="lee215">lee215</button>
+  <button data-u="votrubac">votrubac</button>
+</div>
+
+<div id="loading" class="loader hidden"></div>
+
+<div id="error" class="error hidden">
+  Couldn't fetch profile.
+  <span id="error-msg"></span>
+</div>
+
+<section id="card" class="card hidden">
+
+  <div class="card-head">
+    <a id="profile-link" target="_blank"></a>
+    <span class="rank">Rank <b id="ranking">—</b></span>
+  </div>
+
+  <div class="card-body">
+
+    <div class="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle class="ring-track" cx="80" cy="80" r="70"></circle>
+        <circle class="ring-fill" id="ring" cx="80" cy="80" r="70"></circle>
+      </svg>
+
+      <div class="ring-center">
+        <div class="big" id="total-solved">0</div>
+        <div class="small" id="total-label">Solved</div>
+      </div>
+    </div>
+
+    <div class="bars">
+
+      <div class="bar-row easy">
+        <div class="bar-top">
+          <span class="label">Easy</span>
+          <span><b id="easy-solved">0</b> / <span id="easy-total">0</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="easy-bar"></div>
+        </div>
+      </div>
+
+      <div class="bar-row medium">
+        <div class="bar-top">
+          <span class="label">Medium</span>
+          <span><b id="medium-solved">0</b> / <span id="medium-total">0</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="medium-bar"></div>
+        </div>
+      </div>
+
+      <div class="bar-row hard">
+        <div class="bar-top">
+          <span class="label">Hard</span>
+          <span><b id="hard-solved">0</b> / <span id="hard-total">0</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="hard-bar"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function () {
+"use strict";
+
+/* Theme */
+
+var root = document.documentElement;
+var toggle = document.getElementById("theme-toggle");
+
+function setTheme(theme) {
+  root.setAttribute("data-theme", theme);
+  toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+}
+
+setTheme(
+  window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark" : "light"
+);
+
+toggle.addEventListener("click", function () {
+  var current = root.getAttribute("data-theme");
+  setTheme(current === "dark" ? "light" : "dark");
+});
+
+/* Elements */
+
+var input = document.getElementById("username");
+var goBtn = document.getElementById("go");
+var loadingEl = document.getElementById("loading");
+var errorEl = document.getElementById("error");
+var errorMsg = document.getElementById("error-msg");
+var cardEl = document.getElementById("card");
+
+var RING_R = 70;
+var RING_C = 2 * Math.PI * RING_R;
+var ring = document.getElementById("ring");
+
+ring.setAttribute("stroke-dasharray", RING_C);
+ring.setAttribute("stroke-dashoffset", RING_C);
+
+/* API Sources */
+
+var SOURCES = [
+  {
+    url: function (u) {
+      return "https://leetcode-api-faisalshohag.vercel.app/" +
+        encodeURIComponent(u);
+    },
+    parse: function (d) {
+      if (!d || d.errors || d.totalSolved === undefined) return null;
+      return pick(d);
+    }
+  },
+  {
+    url: function (u) {
+      return "https://alfa-leetcode-api.onrender.com/userProfile/" +
+        encodeURIComponent(u);
+    },
+    parse: function (d) {
+      if (!d || d.errors || d.totalSolved === undefined) return null;
+      return pick(d);
+    }
+  },
+  {
+    url: function (u) {
+      return "https://leetcode-stats-api.herokuapp.com/" +
+        encodeURIComponent(u);
+    },
+    parse: function (d) {
+      if (!d || d.status || d.status !== "success") return null;
+      return pick(d);
+    }
+  }
+];
+
+/* Extract required statistics */
+
+function pick(d) {
+  return {
+    totalSolved: d.totalSolved,
+    totalQuestions: d.totalQuestions,
+    easySolved: d.easySolved,
+    totalEasy: d.totalEasy,
+    mediumSolved: d.mediumSolved,
+    totalMedium: d.totalMedium,
+    hardSolved: d.hardSolved,
+    totalHard: d.totalHard,
+    ranking: d.ranking
+  };
+}
+
+/* Fetch API data with timeout */
+
+function fetchWithTimeout(url, ms) {
+  var controller = new AbortController();
+
+  var timer = setTimeout(function () {
+    controller.abort();
+  }, ms);
+
+  return fetch(url, { signal: controller.signal })
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("API request failed");
+      }
+      return response.json();
+    })
+    .finally(function () {
+      clearTimeout(timer);
+    });
+}
+
+/* Try APIs one by one */
+
+function fetchStats(username) {
+  var index = 0;
+
+  function tryNext() {
+    if (index >= SOURCES.length) {
+      return Promise.reject(new Error("All APIs failed"));
+    }
+
+    var source = SOURCES[index++];
+
+    return fetchWithTimeout(source.url(username), 15000)
+      .then(function (json) {
+        var parsed = source.parse(json);
+
+        if (parsed) {
+          return parsed;
+        }
+
+        return tryNext();
+      })
+      .catch(function () {
+        return tryNext();
+      });
+  }
+
+  return tryNext();
+}
+
+/* Format numbers */
+
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) {
+    return "—";
+  }
+
+  return Number(n).toLocaleString("en-US");
+}
+
+/* Animate solved count */
+
+function countUp(element, target, duration) {
+  var start = performance.now();
+
+  function step(now) {
+    var progress = Math.min((now - start) / duration, 1);
+    var value = Math.round(target * progress);
+
+    element.textContent = fmt(value);
+
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+/* Progress bars */
+
+function setBar(id, solved, total) {
+  var percentage = total > 0 ? (solved / total) * 100 : 0;
+
+  document.getElementById(id).style.width =
+    Math.max(percentage, solved > 0 ? 2 : 0) + "%";
+}
+
+/* Display statistics */
+
+function render(username, stats) {
+
+  var link = document.getElementById("profile-link");
+
+  link.textContent = username;
+  link.href = "https://leetcode.com/u/" +
+    encodeURIComponent(username) + "/";
+
+  document.getElementById("ranking").textContent =
+    "#" + fmt(stats.ranking);
+
+  document.getElementById("total-label").textContent =
+    "of " + fmt(stats.totalQuestions);
+
+  document.getElementById("easy-solved").textContent =
+    fmt(stats.easySolved);
+
+  document.getElementById("easy-total").textContent =
+    fmt(stats.totalEasy);
+
+  document.getElementById("medium-solved").textContent =
+    fmt(stats.mediumSolved);
+
+  document.getElementById("medium-total").textContent =
+    fmt(stats.totalMedium);
+
+  document.getElementById("hard-solved").textContent =
+    fmt(stats.hardSolved);
+
+  document.getElementById("hard-total").textContent =
+    fmt(stats.totalHard);
+
+  cardEl.classList.remove("hidden");
+
+  requestAnimationFrame(function () {
+    countUp(
+      document.getElementById("total-solved"),
+      stats.totalSolved,
+      1000
+    );
+
+    var percentage = stats.totalQuestions > 0
+      ? stats.totalSolved / stats.totalQuestions
+      : 0;
+
+    ring.setAttribute(
+      "stroke-dashoffset",
+      RING_C * (1 - percentage)
+    );
+
+    setBar("easy-bar", stats.easySolved, stats.totalEasy);
+    setBar("medium-bar", stats.mediumSolved, stats.totalMedium);
+    setBar("hard-bar", stats.hardSolved, stats.totalHard);
+  });
+}
+
+/* Reset old results */
+
+function resetCard() {
+  ring.setAttribute("stroke-dashoffset", RING_C);
+
+  ["easy-bar", "medium-bar", "hard-bar"].forEach(function (id) {
+    document.getElementById(id).style.width = "0";
+  });
+
+  document.getElementById("total-solved").textContent = "0";
+}
+
+/* Main search function */
+
+var busy = false;
+
+function lookup(username) {
+  username = (username || "").trim();
+
+  if (!username || busy) return;
+
+  busy = true;
+
+  input.value = username;
+  goBtn.disabled = true;
+
+  errorEl.classList.add("hidden");
+  cardEl.classList.add("hidden");
+
+  resetCard();
+
+  loadingEl.classList.remove("hidden");
+
+  fetchStats(username)
+    .then(function (stats) {
+      loadingEl.classList.add("hidden");
+      render(username, stats);
+    })
+    .catch(function () {
+      loadingEl.classList.add("hidden");
+
+      errorMsg.textContent =
+        "Please check the username or try again later.";
+
+      errorEl.classList.remove("hidden");
+    })
+    .finally(function () {
+      goBtn.disabled = false;
+      busy = false;
+    });
+}
+
+/* Event listeners */
+
+goBtn.addEventListener("click", function () {
+  lookup(input.value);
+});
+
+input.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    lookup(input.value);
+  }
+});
+
+document.querySelectorAll(".try button").forEach(function (button) {
+  button.addEventListener("click", function () {
+    lookup(button.dataset.u);
+  });
+});
+
+})();
+</script>
+
+</body>
+</html>
